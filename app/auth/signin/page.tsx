@@ -1,9 +1,6 @@
-"use client";
-import supabase from "@/app/lib/supabase/client";
-import { Authentication } from "@/app/views/Authentication";
+// This file is deprecated - redirecting to new route structure
+import { redirect } from "next/navigation";
 
-const AuthenticationView = () => {
-    return <Authentication />
-};
-
-export default AuthenticationView;
+export default function OldAuthRoute() {
+  redirect("/signin");
+}

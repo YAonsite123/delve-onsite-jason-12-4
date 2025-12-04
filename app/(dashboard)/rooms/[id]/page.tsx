@@ -1,0 +1,188 @@
+"use client"
+import React from "react"
+import { useParams } from "next/navigation";
+import { RoomToolbar } from "@/app/components/room/RoomToolbar";
+import { RoomContent } from "@/app/components/room/RoomContent";
+import { RoomHeader } from "@/app/components/room/RoomHeader";
+import supabaseService from "@/app/lib/services/supabase.service";
+import { FileNode, FolderNode } from "@/app/components/room/FileExplorer";
+import { ShareModal } from "@/app/components/room/ShareModal";
+import { AccessRequestModal } from "@/app/components/room/AccessRequestModal";
+
+const RoomPage = () => {
+    const params = useParams();
+    const roomId = params.id as string;
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+    const [hasAccess, setHasAccess] = React.useState<boolean | null>(null);
+    const [showShare, setShowShare] = React.useState(false);
+    const [zoomLevel, setZoomLevel] = React.useState(100);
+
+    const [state, setState] = React.useState<{
+      name: string;
+      files: FileNode[];
+      folders: FolderNode[];
+      selectedFile: FileNode | null;
+      ownerId: string | null;
+      currentUser: any | null;
+      ownerEmail: string | undefined;
+    }>({
+      name: "",
+      files: [],
+      folders: [],
+      selectedFile: null,
+      ownerId: null,
+      currentUser: null,
+      ownerEmail: undefined,
+    });
+
+    const refresh = async () => {
+      if (!roomId) return;
+      const response = await supabaseService.fetchRoomContent(roomId);
+      if (response.success && response.data) {
+        setState(prev => ({ 
+          ...prev, 
+          files: response.data.files, 
+          folders: response.data.folders 
+        }));
+      }
+    };
+
+    const load = async () => {
+      if (!roomId) return;
+      
+      let access = await supabaseService.checkUserAccess(roomId);
+      
+      if (!access) {
+          const cookies = document.cookie.split('; ');
+          const accessCookie = cookies.find(row => row.startsWith(`room_access_${roomId}=`));
+          if (accessCookie) {
+              const code = accessCookie.split('=')[1];
+              const verify = await supabaseService.verifyCode(roomId, code);
+              if (verify.success) access = true;
+          }
+      }
+
+      setHasAccess(access);
+
+      if (access) {
+        const user = await supabaseService.getCurrentUser();
+        const response = await supabaseService.fetchRoomMetadata(roomId);
+        
+        if (response.success && response.data) {
+            setState(prev => ({ 
+            ...prev, 
+            name: response.data.title || "Untitled",
+            ownerId: response.data.owner_id,
+            currentUser: user,
+            ownerEmail: response.data.users?.email
+            }));
+        }
+        refresh();
+      }
+    };
+
+    React.useEffect(() => {
+      load();
+    }, [roomId]);
+
+    const handleFolderExpand = async (folderId: string) => {
+      const response = await supabaseService.fetchFolderContent(roomId, folderId);
+      if (response.success && response.data) {
+        setState(prev => {
+          const newFiles = response.data.files.filter((f: FileNode) => !prev.files.some(pf => pf.id === f.id));
+          const newFolders = response.data.folders.filter((f: FolderNode) => !prev.folders.some(pf => pf.id === f.id));
+          
+          return {
+            ...prev,
+            files: [...prev.files, ...newFiles],
+            folders: [...prev.folders, ...newFolders]
+          };
+        });
+      }
+    };
+
+    const handleRename = async (newName: string) => {
+      const response = await supabaseService.updateRoom(roomId, { title: newName });
+      if (response.success) {
+        setState(prev => ({ ...prev, name: newName }));
+      } else {
+        alert("Failed to rename room");
+      }
+    };
+
+    const handleUpload = () => {
+      fileInputRef.current?.click();
+    };
+
+    const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const response = await supabaseService.uploadFile(roomId, null, file);
+      if (response.success) {
+        await refresh();
+      } else {
+        alert(`Upload failed: ${response.error}`);
+      }
+      
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    };
+
+    const handleZoomIn = () => setZoomLevel(prev => Math.min(prev + 10, 200));
+    const handleZoomOut = () => setZoomLevel(prev => Math.max(prev - 10, 10));
+    const handleResetZoom = () => setZoomLevel(100);
+
+    if (hasAccess === false) {
+        return <AccessRequestModal roomId={roomId} onSuccess={() => load()} />;
+    }
+
+    if (hasAccess === null) {
+        return (
+            <div className="flex items-center justify-center h-screen bg-white bg-opacity-20 text-black">
+                <span className="text-4xl tracking-tight">...</span>
+            </div>
+        );
+    }
+
+    return (
+      <main className="flex flex-col h-screen bg-white">  
+        <input 
+          type="file" 
+          ref={fileInputRef} 
+          onChange={handleFile} 
+          className="hidden" 
+        />
+        
+        <RoomHeader 
+            roomName={state.name} 
+            onRename={handleRename} 
+            isOwner={state.currentUser?.id === state.ownerId}
+            ownerEmail={state.ownerEmail}
+            onShare={() => setShowShare(true)}
+        />
+        
+        <RoomContent 
+          files={state.files} 
+          folders={state.folders} 
+          selectedFile={state.selectedFile} 
+          onSelectFile={(file) => setState(prev => ({ ...prev, selectedFile: file }))} 
+          onFolderExpand={handleFolderExpand}
+          zoomLevel={zoomLevel}
+          controlPanel={
+            <RoomToolbar 
+                onUpload={handleUpload} 
+                isOwner={state.currentUser?.id === state.ownerId} 
+                onZoomIn={handleZoomIn}
+                onZoomOut={handleZoomOut}
+                onResetZoom={handleResetZoom}
+            />
+          }
+        />
+
+        {showShare && <ShareModal roomId={roomId} onClose={() => setShowShare(false)} />}
+      </main>
+    );
+}   
+
+export default RoomPage;

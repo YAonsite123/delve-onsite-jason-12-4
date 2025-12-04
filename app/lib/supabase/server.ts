@@ -25,6 +25,3 @@ export async function createClient() {
     }
   )
 }
-
-const supabase_server = await createClient();
-export default supabase_server;

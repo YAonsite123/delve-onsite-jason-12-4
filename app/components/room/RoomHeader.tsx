@@ -1,0 +1,98 @@
+"use client";
+import React from "react";
+import Link from "next/link";
+import { OpenInNewWindowIcon, InfoCircledIcon } from "@radix-ui/react-icons";
+import { GiDoor } from "react-icons/gi";
+import { FaRegEye } from "react-icons/fa6";
+import { FaUserEdit } from "react-icons/fa";
+import { IoMdShare } from "react-icons/io";
+
+interface RoomHeaderProps {
+  roomName: string;
+  onRename?: (newName: string) => void;
+  isOwner?: boolean;
+  ownerEmail?: string;
+  onShare?: () => void;
+}
+
+const RoomHeader: React.FC<RoomHeaderProps> = ({ roomName, onRename, isOwner, ownerEmail, onShare }) => {
+  const [isEditing, setIsEditing] = React.useState(false);
+  const [name, setName] = React.useState(roomName);
+
+  React.useEffect(() => {
+    setName(roomName);
+  }, [roomName]);
+
+  const handleSubmit = () => {
+    if (name !== roomName && name.trim() !== "") {
+      onRename?.(name);
+    } else {
+        setName(roomName);
+    }
+    setIsEditing(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleSubmit();
+    }
+  };
+
+  return (
+    <main className="h-auto border-t-[0.25px] border-opacity-10 flex flex-row px-4 py-2 justify-between align-baseline">
+      <div className="flex flex-row items-center">
+        <Link href="/">
+        <GiDoor className="w-5 h-5 mr-2 text-gray-900" />
+        </Link>
+        <div className="flex flex-row items-center">
+          <div className="flex flex-col">
+            {isEditing ? (
+              <input
+                autoFocus
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onBlur={handleSubmit}
+                onKeyDown={handleKeyDown}
+                className="text-lg bg-transparent border-b border-gray-400 focus:outline-none text-gray-900"
+              />
+            ) : (
+              <h1 
+                  className="text-lg cursor-pointer hover:opacity-80 text-gray-900 select-none"
+                  onDoubleClick={() => isOwner && setIsEditing(true)}
+                  title={isOwner ? "Double click to rename" : undefined}
+              >
+                  {roomName || "..."}
+              </h1>
+            )}
+          </div>
+          
+          <div 
+            className="opacity-40 hover:opacity-100 cursor-help ml-3 flex items-center"
+            title={isOwner ? "You are the owner of this room" : `You are viewing ${ownerEmail || "another user"}'s room`}
+          >
+            {isOwner ? (
+              <FaUserEdit className="w-4 h-4 text-gray-900" />
+            ) : (
+              <FaRegEye className="w-4 h-4 text-gray-900" />
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-row space-x-4 items-center">
+        <button 
+            onClick={onShare}
+            className="text-gray-900 hover:opacity-60 transition-opacity"
+            title="Share"
+        >
+            <IoMdShare className="w-4 h-4" />
+        </button>
+
+        <OpenInNewWindowIcon className="w-4 h-4 text-gray-900 hover:cursor-pointer hover:opacity-60" />
+        <InfoCircledIcon className="w-4 h-4 text-gray-900 hover:cursor-pointer hover:opacity-60" />
+      </div>
+    </main>
+  );
+};
+
+export { RoomHeader };
