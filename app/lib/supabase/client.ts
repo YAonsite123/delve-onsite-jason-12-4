@@ -1,3 +1,7 @@
-import { createClient } from '@supabase/supabase-js'
-const supabase = createClient('https://qrgshuxwcbmzuopcqvav.supabase.co', process.env.NEXT_PUBLIC_SUPABASE_API_KEY!)
-export default supabase
+import { createBrowserClient } from '@supabase/ssr'
+
+const supabase_client = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+)
+export default supabase_client

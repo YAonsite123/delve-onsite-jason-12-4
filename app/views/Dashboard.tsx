@@ -29,7 +29,11 @@ const Dashboard = () => {
             </button>
           </div>
           <div className="">
-            <input placeholder={"....to-do"} type="text" className="p-2 border text-sm" />
+            <input
+              placeholder={"....to-do"}
+              type="text"
+              className="p-2 border text-sm"
+            />
           </div>
         </div>
 
@@ -44,30 +48,7 @@ const Dashboard = () => {
           <span className="text-xs uppercase opacity-60">Your rooms</span>
           <span className="text-xs uppercase opacity-60">...</span>
         </div>
-        <Row
-          name="chud"
-          id={1}
-          created_datetime="12-3-25:12:01:00"
-          modified_datetime="12-3-25:12:57:02"
-        />
-        <Row
-          name="chud"
-          id={1}
-          created_datetime="12-3-25:12:01:00"
-          modified_datetime="12-3-25:12:57:02"
-        />{" "}
-        <Row
-          name="chud"
-          id={1}
-          created_datetime="12-3-25:12:01:00"
-          modified_datetime="12-3-25:12:57:02"
-        />{" "}
-        <Row
-          name="chud"
-          id={1}
-          created_datetime="12-3-25:12:01:00"
-          modified_datetime="12-3-25:12:57:02"
-        />
+        {}
       </div>
 
       {/* previously accessed rooms*/}
@@ -81,28 +62,24 @@ const Dashboard = () => {
         <Row
           name="chud"
           id={1}
-          created_datetime="12-3-25:12:01:00"
           modified_datetime="12-3-25:12:57:02"
           type={"viewer"}
         />{" "}
         <Row
           name="chud"
           id={1}
-          created_datetime="12-3-25:12:01:00"
           modified_datetime="12-3-25:12:57:02"
           type={"viewer"}
         />{" "}
         <Row
           name="chud"
           id={1}
-          created_datetime="12-3-25:12:01:00"
           modified_datetime="12-3-25:12:57:02"
           type={"viewer"}
         />{" "}
         <Row
           name="chud"
           id={1}
-          created_datetime="12-3-25:12:01:00"
           modified_datetime="12-3-25:12:57:02"
           type={"viewer"}
         />

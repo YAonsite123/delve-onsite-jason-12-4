@@ -1,6 +1,5 @@
-import Image from "next/image";
+"use client"
 import Dashboard from "@/app/views/Dashboard";
-import { Row } from "./components/(owner)/dashboard/Row";
 
 export default function Home() {
   return (
