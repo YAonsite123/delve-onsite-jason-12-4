@@ -5,7 +5,7 @@ import { FaLink } from "react-icons/fa6"
 import { IoMdClose } from "react-icons/io"
 import { ShadowNoneIcon } from "@radix-ui/react-icons"
 
-import supabaseService from "@/app/lib/services/supabase.service"
+import supabaseService from "@/app/lib/supabase/supabase.service"
 
 interface AccessCodesModalProps {
   roomId: string

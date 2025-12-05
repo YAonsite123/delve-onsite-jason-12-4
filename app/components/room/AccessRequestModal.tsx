@@ -3,7 +3,7 @@
 import React, { useState } from "react"
 import { IoIosLock } from "react-icons/io"
 
-import supabaseService from "@/app/lib/services/supabase.service"
+import supabaseService from "@/app/lib/supabase/supabase.service"
 
 const AccessRequestModal: React.FC<{
   roomId: string

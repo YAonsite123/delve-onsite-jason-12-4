@@ -35,8 +35,8 @@ const AuthForm = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-gray-700">Email</label>
-              <input
-                type="email"
+              <input 
+                type="email" 
                 placeholder="Your email address"
                 className="w-full p-2.5 border border-gray-300 rounded-lg 
                 focus:ring-2 focus:ring-gray-900 focus:border-gray-900 
@@ -52,8 +52,8 @@ const AuthForm = () => {
               <label className="text-sm font-medium text-gray-700">
                 Password
               </label>
-              <input
-                type="password"
+              <input 
+                type="password" 
                 placeholder="Your password"
                 className="w-full p-2.5 border border-gray-300 rounded-lg 
                 focus:ring-2 focus:ring-gray-900 focus:border-gray-900 
@@ -64,8 +64,8 @@ const AuthForm = () => {
                 required
               />
             </div>
-
-            <button
+                
+            <button 
               type="submit"
               disabled={state.loading}
               className="w-full bg-black text-white font-medium py-2.5 
@@ -90,7 +90,7 @@ const AuthForm = () => {
             </span>
           </div>
 
-          <button
+          <button 
             onClick={handleGoogleLogin}
             disabled={state.loading}
             className="w-full flex items-center justify-center space-x-3 border 
@@ -105,7 +105,7 @@ const AuthForm = () => {
             {state.signedUp
               ? "Already have an account? "
               : "Don't have an account? "}
-            <button
+            <button 
               onClick={() => updateState({ signedUp: !state.signedUp })}
               className="text-blue-600 hover:underline font-medium 
               cursor-pointer"

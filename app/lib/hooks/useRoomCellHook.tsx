@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import supabaseService from "@/app/lib/services/supabase.service"
+import supabaseService from "@/app/lib/supabase/supabase.service"
 import { getLanguageName, getMostFrequentExtension } from "@/app/lib/utils/file-helper"
 
 export interface UseRoomCellProps {

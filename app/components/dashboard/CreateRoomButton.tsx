@@ -3,7 +3,7 @@
 import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import { PlusIcon } from "@radix-ui/react-icons"
-import supabaseService from "@/app/lib/services/supabase.service"
+import supabaseService from "@/app/lib/supabase/supabase.service"
 
 const CreateRoomButton = () => {
   const router = useRouter()

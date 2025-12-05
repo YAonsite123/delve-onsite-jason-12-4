@@ -5,7 +5,7 @@ import { minimatch } from "minimatch"
 import { IoMdClose } from "react-icons/io"
 import { MdDelete } from "react-icons/md"
 
-import supabaseService from "@/app/lib/services/supabase.service"
+import supabaseService from "@/app/lib/supabase/supabase.service"
 
 interface HiddenPatternsModalProps {
   roomId: string

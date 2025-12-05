@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import supabaseService from "@/app/lib/services/supabase.service"
+import supabaseService from "@/app/lib/supabase/supabase.service"
 import { useRoomStore } from "@/app/lib/store/roomStore"
 import { isFileEditable } from "@/app/lib/utils/file-helper"
 

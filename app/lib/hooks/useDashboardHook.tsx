@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import supabaseService from "@/app/lib/services/supabase.service"
+import supabaseService from "@/app/lib/supabase/supabase.service"
 import { uploadEntries } from "@/app/lib/utils/upload-helper"
 import supabase_client from "@/app/lib/supabase/client"
 

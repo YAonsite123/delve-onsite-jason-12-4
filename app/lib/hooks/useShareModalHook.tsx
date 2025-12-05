@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import supabaseService from "@/app/lib/services/supabase.service"
+import supabaseService from "@/app/lib/supabase/supabase.service"
 
 interface UseShareModalProps {
   roomId: string

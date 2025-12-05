@@ -18,7 +18,7 @@ export async function POST(request: Request) {
       .select("title")
       .eq("id", roomId)
       .single()
-
+    
     if (roomError || !room) {
       console.error("Room Fetch Error:", roomError)
       return NextResponse.json({ error: "Room not found" }, { status: 404 })
@@ -35,66 +35,66 @@ export async function POST(request: Request) {
       .single()
 
     if (user) {
-      // User exists -> Grant Access
-      const { error: insertError } = await supabase
+        // User exists -> Grant Access
+        const { error: insertError } = await supabase
         .from("room_access")
         .insert({ room_id: roomId, user_id: user.id })
-
-      if (insertError && !insertError.message.includes("duplicate key")) {
+        
+        if (insertError && !insertError.message.includes("duplicate key")) {
         console.error("Insert Access Error:", insertError)
         return NextResponse.json(
           { error: insertError.message },
           { status: 500 }
         )
-      }
+        }
 
-      // Send Email
-      const { error: resendError } = await resend.emails.send({
+        // Send Email
+        const { error: resendError } = await resend.emails.send({
         from: "Acme <onboarding@resend.dev>",
-        to: [email],
+            to: [email],
         subject: "You have been invited to a room",
-        react: <EmailTemplate roomName={roomName} accessLink={accessLink} />,
+            react: <EmailTemplate roomName={roomName} accessLink={accessLink} />,
       })
 
-      if (resendError) {
+        if (resendError) {
         console.error("Resend Error (Granted):", resendError)
         return NextResponse.json(
           { error: "Failed to send email" },
           { status: 500 }
         )
-      }
+        }
 
       return NextResponse.json({ status: "granted" })
     } else {
-      // User does not exist -> Invite Only
-      // Insert into invitations
-      const { error: inviteError } = await supabase
+        // User does not exist -> Invite Only
+        // Insert into invitations
+        const { error: inviteError } = await supabase
         .from("invitations")
         .insert({ room_id: roomId, email: email })
-
-      if (inviteError && !inviteError.message.includes("duplicate key")) {
+            
+        if (inviteError && !inviteError.message.includes("duplicate key")) {
         console.error("Invite Insert Error:", inviteError)
         return NextResponse.json(
           { error: inviteError.message },
           { status: 500 }
         )
-      }
+        }
 
-      const { error: resendError } = await resend.emails.send({
+        const { error: resendError } = await resend.emails.send({
         from: "Acme <onboarding@resend.dev>",
-        to: [email],
+            to: [email],
         subject: "You have been invited to a room",
-        react: <EmailTemplate roomName={roomName} accessLink={accessLink} />,
+            react: <EmailTemplate roomName={roomName} accessLink={accessLink} />,
       })
 
-      if (resendError) {
+        if (resendError) {
         console.error("Resend Error (Invited):", resendError)
         return NextResponse.json(
           { error: "Failed to send email" },
           { status: 500 }
         )
-      }
-
+        }
+        
       return NextResponse.json({ status: "invited" })
     }
   } catch (error) {
