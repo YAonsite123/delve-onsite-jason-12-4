@@ -1,9 +1,9 @@
-"use client";
-import { AuthForm } from "@/app/components/auth/AuthForm";
+"use client"
+import { AuthForm } from "@/app/components/auth/AuthForm"
 
 const AuthenticationView = () => {
-    return <AuthForm />
-};
+  return <AuthForm />
+}
 
-export default AuthenticationView;
+export default AuthenticationView
 

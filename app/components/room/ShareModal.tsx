@@ -1,7 +1,8 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import { IoMdClose, IoMdCopy } from "react-icons/io";
-import supabaseService from "@/app/lib/services/supabase.service";
+"use client"
+import React, { useState, useEffect } from "react"
+import { IoMdClose } from "react-icons/io"
+import { FaLink } from "react-icons/fa6";
+import supabaseService from "@/app/lib/services/supabase.service"
 
 interface ShareModalProps {
   roomId: string;
@@ -9,50 +10,50 @@ interface ShareModalProps {
 }
 
 const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
-  const [email, setEmail] = useState("");
-  const [emailStatus, setEmailStatus] = useState<"idle" | "success" | "not_found">("idle");
-  const [users, setUsers] = useState<string[]>([]);
-  const [codes, setCodes] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("")
+  const [emailStatus, setEmailStatus] = useState<"idle" | "success" | "not_found">("idle")
+  const [users, setUsers] = useState<string[]>([])
+  const [codes, setCodes] = useState<any[]>([])
+  const [loading, setLoading] = useState(false)
 
   const fetchAccess = async () => {
-    const response = await supabaseService.getRoomAccess(roomId);
+    const response = await supabaseService.getRoomAccess(roomId)
     if (response.success && response.data) {
-      setUsers(response.data.users);
-      setCodes(response.data.codes);
+      setUsers(response.data.users)
+      setCodes(response.data.codes)
     }
-  };
+  }
 
   useEffect(() => {
-    fetchAccess();
-  }, [roomId]);
+    fetchAccess()
+  }, [roomId])
 
   const handleInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
+    e.preventDefault()
+    if (!email) return
 
-    const response = await supabaseService.grantAccessByEmail(roomId, email);
+    const response = await supabaseService.grantAccessByEmail(roomId, email)
     if (response.success) {
-      setEmailStatus("success");
-      setEmail("");
-      fetchAccess();
+      setEmailStatus("success")
+      setEmail("")
+      fetchAccess()
     } else if (response.error === "User not found") {
-      setEmailStatus("not_found");
+      setEmailStatus("not_found")
     } else {
-      alert(response.error);
+      alert(response.error)
     }
     
-    setTimeout(() => setEmailStatus("idle"), 3000);
-  };
+    setTimeout(() => setEmailStatus("idle"), 3000)
+  }
 
   const generateCode = async () => {
-    setLoading(true);
-    const response = await supabaseService.generateCode(roomId);
+    setLoading(true)
+    const response = await supabaseService.generateCode(roomId)
     if (response.success) {
-      fetchAccess();
+      fetchAccess()
     }
-    setLoading(false);
-  };
+    setLoading(false)
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -136,7 +137,7 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
                     className="text-gray-400 hover:text-gray-600"
                     title="Copy code"
                   >
-                    <IoMdCopy />
+                    <FaLink />
                   </button>
                 </div>
               ))}
@@ -144,18 +145,27 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
           </div>
         </div>
         
-        <div className="mt-6 flex justify-end">
-            <button 
-                onClick={onClose}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 font-medium"
-            >
+        <div className="mt-6 flex justify-between items-center">
+          <button
+            onClick={() => {
+                const url = window.location.origin + "/share/rooms/" + roomId;
+                navigator.clipboard.writeText(url);
+            }}
+            className="text-blue-600 hover:underline cursor-pointer text-sm font-medium flex items-center"
+          >
+            <FaLink className="mr-2" /> Copy share link
+          </button>
+
+          <button 
+            onClick={onClose}
+            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 font-medium"
+          >
                 Done
-            </button>
+          </button>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export { ShareModal };
-
+export { ShareModal }

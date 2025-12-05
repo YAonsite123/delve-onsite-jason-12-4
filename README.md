@@ -1,10 +1,9 @@
-# Data Room
+# 12/3 - Delve On-site
 
 A secure file-sharing platform for creating and managing data rooms with granular access control.
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-16.1-black.svg)](https://nextjs.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 
 ## Overview
 
@@ -83,7 +82,7 @@ Enter a room URL and provide an access code when prompted. Valid codes are store
 Clone the repository and install dependencies:
 
 ```bash
-npm install
+bun i
 ```
 
 Configure environment variables:
@@ -91,12 +90,13 @@ Configure environment variables:
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_key
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 Run the development server:
 
 ```bash
-npm run dev
+bun dev
 ```
 
 ## Architecture

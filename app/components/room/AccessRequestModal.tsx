@@ -1,27 +1,27 @@
-"use client";
-import React, { useState } from "react";
-import { IoIosLock } from "react-icons/io";
-import supabaseService from "@/app/lib/services/supabase.service";
+"use client"
+import React, { useState } from "react"
+import { IoIosLock } from "react-icons/io"
+import supabaseService from "@/app/lib/services/supabase.service"
 
 const AccessRequestModal: React.FC<{ roomId: string, onSuccess: () => void }> = ({ roomId, onSuccess }) => {
-  const [code, setCode] = useState("");
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [code, setCode] = useState("")
+  const [error, setError] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(false);
+    e.preventDefault()
+    setLoading(true)
+    setError(false)
 
-    const response = await supabaseService.verifyCode(roomId, code);
+    const response = await supabaseService.verifyCode(roomId, code)
     if (response.success) {
-      document.cookie = `room_access_${roomId}=${code}; path=/; max-age=${60*60*24*7}`; // 1 week
-      onSuccess();
+      document.cookie = `room_access_${roomId}=${code}; path=/; max-age=${60*60*24*7}` // 1 week
+      onSuccess()
     } else {
-      setError(true);
+      setError(true)
     }
-    setLoading(false);
-  };
+    setLoading(false)
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
@@ -36,8 +36,8 @@ const AccessRequestModal: React.FC<{ roomId: string, onSuccess: () => void }> = 
             type="text"
             value={code}
             onChange={(e) => {
-                setCode(e.target.value);
-                if(error) setError(false);
+              setCode(e.target.value)
+              if(error) setError(false)
             }}
             className={`p-3 border rounded text-sm outline-none transition-colors text-black ${
               error ? "border-red-500 ring-1 ring-red-500 placeholder-red-400" : "border-gray-300 focus:border-blue-500"
@@ -60,7 +60,7 @@ const AccessRequestModal: React.FC<{ roomId: string, onSuccess: () => void }> = 
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export { AccessRequestModal };
+export { AccessRequestModal }

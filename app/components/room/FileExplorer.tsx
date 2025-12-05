@@ -1,5 +1,5 @@
-"use client";
-import React from "react";
+"use client"
+import React from "react"
 import { 
   FaFolder, 
   FaFolderOpen, 
@@ -9,11 +9,10 @@ import {
   FaRegFile,
   FaChevronRight,
   FaChevronDown
-} from "react-icons/fa";
-import { CiFileOff } from "react-icons/ci";
-import { HiMiniMagnifyingGlass } from "react-icons/hi2";
+} from "react-icons/fa"
+import { CiFileOff } from "react-icons/ci"
+import { HiMiniMagnifyingGlass } from "react-icons/hi2"
 
-// Types for our data
 export type FileNode = {
   id: string;
   room_id: string;
@@ -32,7 +31,7 @@ export type FolderNode = {
   parent_id: string | null;
   name: string;
   created_at: string;
-  children?: (FolderNode | FileNode)[]; // Helper for recursive rendering
+  children?: (FolderNode | FileNode)[];
 };
 
 interface Props {
@@ -43,11 +42,11 @@ interface Props {
 }
 
 const FileIcon: React.FC<{ mimeType: string }> = ({ mimeType }) => {
-  if (mimeType.startsWith("image/")) return <FaRegFileImage className="w-4 h-4 text-purple-600" />;
-  if (mimeType === "application/pdf") return <FaRegFilePdf className="w-4 h-4 text-red-600" />;
-  if (mimeType.includes("text")) return <FaRegFileAlt className="w-4 h-4 text-gray-600" />;
-  return <FaRegFile className="w-4 h-4 text-gray-600" />;
-};
+  if (mimeType.startsWith("image/")) return <FaRegFileImage className="w-4 h-4 text-purple-600" />
+  if (mimeType === "application/pdf") return <FaRegFilePdf className="w-4 h-4 text-red-600" />
+  if (mimeType.includes("text")) return <FaRegFileAlt className="w-4 h-4 text-gray-600" />
+  return <FaRegFile className="w-4 h-4 text-gray-600" />
+}
 
 const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderExpand }) => {
   const [state, setState] = React.useState<{
@@ -58,45 +57,46 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
     searchQuery: "",
     expandedFolders: new Set(),
     loadedFolders: new Set(),
-  });
+  })
 
   const toggle = async (folderId: string) => {
-    const newExpanded = new Set(state.expandedFolders);
+    const newExpanded = new Set(state.expandedFolders)
     if (newExpanded.has(folderId)) {
-      newExpanded.delete(folderId);
-      setState(prev => ({ ...prev, expandedFolders: newExpanded }));
+      newExpanded.delete(folderId)
+      setState(prev => ({ ...prev, expandedFolders: newExpanded }))
     } else {
-      newExpanded.add(folderId);
-      setState(prev => ({ ...prev, expandedFolders: newExpanded }));
+      newExpanded.add(folderId)
+      setState(prev => ({ ...prev, expandedFolders: newExpanded }))
       
       if (!state.loadedFolders.has(folderId)) {
-        await onFolderExpand(folderId);
+        await onFolderExpand(folderId)
         setState(prev => ({ 
-            ...prev, 
-            loadedFolders: new Set(prev.loadedFolders).add(folderId) 
-        }));
+          ...prev, 
+          loadedFolders: new Set(prev.loadedFolders).add(folderId) 
+        }))
       }
     }
-  };
+  }
 
   const renderTree = (parentId: string | null, depth: number = 0) => {
     const currentFolders = folders
       .filter(f => f.parent_id === parentId)
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => a.name.localeCompare(b.name))
 
     const currentFiles = files
       .filter(f => f.folder_id === parentId)
       .filter(f => f.filename.toLowerCase().includes(state.searchQuery.toLowerCase()))
-      .sort((a, b) => a.filename.localeCompare(b.filename));
+      .sort((a, b) => a.filename.localeCompare(b.filename))
     
     if (currentFolders.length === 0 && currentFiles.length === 0) {
-        if (depth === 0 && !state.searchQuery) 
-            return (
-              <div className="h-full w-full flex items-center justify-center text-gray-400 mt-10">
-                <CiFileOff className="w-12 h-12" />
-              </div>
-            );
-        return null;
+      if (depth === 0 && !state.searchQuery) 
+        return (
+          <div className="h-full w-full flex flex-col items-center space-y-4 justify-center text-gray-400 mt-10">
+            <CiFileOff className="w-12 h-12" />
+            <span className="text-xl tracking-tight">No files found</span>
+          </div>
+        )
+      return null
     }
 
     return (
@@ -138,8 +138,8 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
           </div>
         ))}
       </div>
-    );
-  };
+    )
+  }
 
   return (
     <div className="flex flex-col h-full bg-white text-black border-r border-gray-200">
@@ -156,12 +156,12 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto py-2">
+      <div className="flex-1 overflow-y-auto py-2 tracking-tight text-sm">
         {renderTree(null)}
       </div>
     </div>
-  );
+  )
 }
 
-export { FileExplorer };
+export { FileExplorer }
 

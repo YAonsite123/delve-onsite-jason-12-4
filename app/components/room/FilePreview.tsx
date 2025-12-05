@@ -1,21 +1,38 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { AiOutlineFilePdf, AiOutlineFileText, AiOutlineFileImage, AiOutlineFileUnknown } from "react-icons/ai";
+import { AiOutlineFileUnknown } from "react-icons/ai";
 import Editor from "@monaco-editor/react";
 import supabaseService from "@/app/lib/services/supabase.service";
 import { useRoomStore } from "@/app/lib/store/roomStore";
+import { FaLink } from "react-icons/fa6";
 
 interface FilePreviewProps {
   file: any | null;
   toolbar?: React.ReactNode;
   zoomLevel?: number;
+  pan?: { x: number; y: number };
+  onPanChange?: (pan: { x: number; y: number }) => void;
 }
 
-const FilePreview: React.FC<FilePreviewProps> = ({ file, toolbar, zoomLevel = 100 }) => {
+const FilePreview: React.FC<FilePreviewProps> = ({ 
+  file, 
+  toolbar, 
+  zoomLevel = 100, 
+  pan = { x: 0, y: 0 }, 
+  onPanChange 
+}) => {
   const [textContent, setTextContent] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { setSaveStatus } = useRoomStore();
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [startPan, setStartPan] = useState({ x: 0, y: 0 });
+  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+
+  useEffect(() => {
+    setDimensions(null);
+  }, [file]);
 
   const isEditable = file && (
     file.mime_type?.startsWith("text/") || 
@@ -62,17 +79,33 @@ const FilePreview: React.FC<FilePreviewProps> = ({ file, toolbar, zoomLevel = 10
     }, 2000);
   };
 
+  const handleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+    setStartPan({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    onPanChange?.({ x: e.clientX - startPan.x, y: e.clientY - startPan.y });
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
   const renderPreview = () => {
     if (!file) {
       return (
-        <div className="flex-1 flex flex-col items-center justify-center text-gray-400 bg-white">
-          <p>Select a file to preview</p>
+        <div className="flex-1 flex flex-col items-center min-h-full justify-center text-gray-400 bg-white">
+          <p className="tracking-tight">No file selected</p>
         </div>
       );
     }
 
     if (isEditable) {
-        if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500">Loading content...</div>;
+        if (loading) return <div className="flex-1 flex items-center justify-center text-gray-500"></div>;
         
         return (
             <div className="h-full w-full relative pt-0.5">
@@ -103,13 +136,19 @@ const FilePreview: React.FC<FilePreviewProps> = ({ file, toolbar, zoomLevel = 10
       return (
         <div className="flex-1 flex flex-col items-center justify-center h-full p-10 bg-white overflow-hidden">
           <div 
-            className="transition-transform duration-200 border border-black/20 shadow-lg inline-block"
-            style={{ transform: `scale(${zoomLevel / 100})` }}
+            className={`transition-transform duration-75 border border-black/20 shadow-lg inline-block ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+            style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomLevel / 100})` }}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
           >
             <img 
                 src={file.storage_url} 
                 alt={file.filename} 
-                className="max-h-full max-w-full object-contain" 
+                className="max-h-full max-w-full object-contain"
+                draggable={false}
+                onLoad={(e) => setDimensions({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
             />
           </div>
         </div>
@@ -152,12 +191,62 @@ const FilePreview: React.FC<FilePreviewProps> = ({ file, toolbar, zoomLevel = 10
     );
   };
 
+  const renderFooter = () => {
+    if (!file) return null;
+    
+    const formatSize = (bytes: number) => {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    };
+
+    let linesCount = null;
+    if (isEditable && textContent) {
+        linesCount = textContent.split(/\r\n|\r|\n/).length;
+    }
+
+    const getLanguageLabel = () => {
+        if (!file) return '';
+        const ext = file.extension;
+        const mime = file.mime_type;
+        
+        if (ext === 'ts' || ext === 'tsx') return 'TypeScript';
+        if (ext === 'js' || ext === 'jsx') return 'JavaScript';
+        if (ext === 'py' || mime?.includes('python')) return 'Python';
+        if (ext === 'md') return 'Markdown';
+        if (ext === 'html') return 'HTML';
+        if (ext === 'css') return 'CSS';
+        if (ext === 'json') return 'JSON';
+        if (ext === 'sql') return 'SQL';
+        if (ext === 'txt') return 'Plain Text';
+        
+        return mime; 
+    };
+
+    return (
+        <div className="h-8 border-t border-gray-200 bg-white flex items-center justify-between px-4 text-xs font-mono text-gray-500 opacity-60 select-none">
+            <div className="flex space-x-4">
+                <span>{formatSize(file.size_bytes)}</span>
+                <span>{new Date(file.created_at).toLocaleString()}</span>
+            </div>
+            <div className="flex space-x-4">
+                {dimensions && <span>{dimensions.width}x{dimensions.height}</span>}
+                {linesCount !== null && <span>{linesCount} lines</span>}
+                <span>{getLanguageLabel()}</span>
+            </div>
+        </div>
+    );
+  };
+
   return (
     <div className="h-full w-full bg-white overflow-hidden flex flex-col border-l border-gray-200">
       {toolbar && <div className="w-full z-10 border-b border-gray-200">{toolbar}</div>}
       <div className="flex-1 overflow-hidden flex flex-col">
         {renderPreview()}
       </div>
+      {renderFooter()}
     </div>
   );
 };
