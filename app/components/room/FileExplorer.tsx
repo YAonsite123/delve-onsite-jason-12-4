@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useState } from "react"
 import { CiFileOff } from "react-icons/ci"
 import {
   FaChevronDown,
@@ -13,7 +13,7 @@ import {
   FaRegFilePdf,
 } from "react-icons/fa"
 import { HiMiniMagnifyingGlass } from "react-icons/hi2"
-import { ReloadIcon } from "@radix-ui/react-icons"
+import { ReloadIcon, DownloadIcon, UploadIcon } from "@radix-ui/react-icons"
 
 import {
   FileNode,
@@ -25,9 +25,13 @@ interface Props {
   files: FileNode[]
   folders: FolderNode[]
   onFileSelect: (file: FileNode) => void
+  onSelectFiles?: (files: FileNode[]) => void
   onFolderExpand: (folderId: string) => Promise<void>
   onFilesDrop?: (files: FileList) => void
   onRefresh?: () => void
+  onUpload?: () => void
+  onFolderUpload?: () => void
+  isOwner?: boolean
 }
 
 const FileIcon: React.FC<{ mimeType: string }> = ({ mimeType }) => {
@@ -44,17 +48,41 @@ const FileExplorer: React.FC<Props> = ({
   files,
   folders,
   onFileSelect,
+  onSelectFiles,
   onFolderExpand,
   onFilesDrop,
   onRefresh,
+  onUpload,
+  onFolderUpload,
+  isOwner = false,
 }) => {
-  const { state, updateState, handleDragOver, handleDragLeave, handleDrop, toggle } =
-    useFileExplorerHook({
-      onFolderExpand,
-      onFilesDrop,
-    })
+  const {
+    state,
+    updateState,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    toggle,
+    handleSelect,
+    handleDownloadSelected,
+    getSelectionStats,
+  } = useFileExplorerHook({
+    onFolderExpand,
+    onFilesDrop: isOwner ? onFilesDrop : undefined,
+    files,
+    folders,
+  })
 
-  const { searchQuery, expandedFolders, isDraggingOver } = state
+  const { searchQuery, expandedFolders, isDraggingOver, selectedIds } = state
+  const [showUploadMenu, setShowUploadMenu] = useState(false)
+
+  // Effect to propagate selection up to parent
+  React.useEffect(() => {
+    if (onSelectFiles) {
+      const selectedFilesList = files.filter((f) => selectedIds.has(f.id))
+      onSelectFiles(selectedFilesList)
+    }
+  }, [selectedIds, files, onSelectFiles])
 
   const renderTree = (parentId: string | null, depth: number = 0) => {
     const currentFolders = folders
@@ -63,7 +91,9 @@ const FileExplorer: React.FC<Props> = ({
 
     const currentFiles = files
       .filter((f) => f.folder_id === parentId)
-      .filter((f) => f.filename.toLowerCase().includes(searchQuery.toLowerCase()))
+      .filter((f) =>
+        f.filename.toLowerCase().includes(searchQuery.toLowerCase())
+      )
       .sort((a, b) => a.filename.localeCompare(b.filename))
 
     if (currentFolders.length === 0 && currentFiles.length === 0) {
@@ -89,20 +119,38 @@ const FileExplorer: React.FC<Props> = ({
                 flex items-center py-1 px-2 cursor-pointer hover:bg-gray-100 
                 text-gray-700 select-none
                 ${
-                  expandedFolders.has(folder.id) ? "text-black font-medium" : ""
+                  selectedIds.has(folder.id)
+                    ? "bg-gray-100 font-medium text-black"
+                    : ""
                 }
               `}
               style={{ paddingLeft: `${depth * 12 + 8}px` }}
-              onClick={() => toggle(folder.id)}
+              onClick={(e) => {
+                e.stopPropagation()
+                const isMulti = e.metaKey || e.ctrlKey
+                handleSelect(folder.id, isMulti)
+              }}
             >
-              <span className="mr-2 text-xs text-gray-400">
+              <span
+                className="mr-2 text-xs text-gray-400 p-1 hover:bg-gray-200 rounded"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  toggle(folder.id)
+                }}
+              >
                 {expandedFolders.has(folder.id) ? (
                   <FaChevronDown />
                 ) : (
                   <FaChevronRight />
                 )}
               </span>
-              <span className="mr-2 text-yellow-500">
+              <span
+                className="mr-2 text-yellow-500"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  toggle(folder.id)
+                }}
+              >
                 {expandedFolders.has(folder.id) ? (
                   <FaFolderOpen />
                 ) : (
@@ -122,9 +170,19 @@ const FileExplorer: React.FC<Props> = ({
             key={file.id}
             className={`flex items-center py-1 px-2 cursor-pointer 
             hover:bg-gray-100 text-gray-600 hover:text-black transition-colors 
-            ${file.hidden ? "opacity-60" : ""}`}
+            ${file.hidden ? "opacity-60" : ""}
+            ${
+              selectedIds.has(file.id)
+                ? "bg-gray-100 font-medium text-black"
+                : ""
+            }
+            `}
             style={{ paddingLeft: `${depth * 12 + 24}px` }}
-            onClick={() => onFileSelect(file)}
+            onClick={(e) => {
+              e.stopPropagation()
+              const isMulti = e.metaKey || e.ctrlKey
+              handleSelect(file.id, isMulti, onFileSelect)
+            }}
           >
             <span className="mr-2">
               <FileIcon mimeType={file.mime_type} />
@@ -140,11 +198,11 @@ const FileExplorer: React.FC<Props> = ({
     <div
       className="flex flex-col h-full bg-white text-black border-r 
       border-gray-200 relative"
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
+      onDragOver={isOwner ? handleDragOver : undefined}
+      onDragLeave={isOwner ? handleDragLeave : undefined}
+      onDrop={isOwner ? handleDrop : undefined}
     >
-      {isDraggingOver && (
+      {isDraggingOver && isOwner && (
         <div
           className="absolute inset-0 bg-blue-50/90 z-50 flex flex-col 
           items-center justify-center border-2 border-blue-500 border-dashed m-2 
@@ -172,6 +230,62 @@ const FileExplorer: React.FC<Props> = ({
             onChange={(e) => updateState({ searchQuery: e.target.value })}
           />
         </div>
+        {isOwner && (
+          <div className="relative">
+            <button
+              onClick={() => setShowUploadMenu(!showUploadMenu)}
+              title="Upload"
+              className="p-1.5 hover:bg-gray-100 rounded text-gray-500 border 
+              border-gray-200 bg-white transition-colors"
+            >
+              <UploadIcon className="w-4 h-4" />
+            </button>
+            {showUploadMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setShowUploadMenu(false)}
+                />
+                <div
+                  className="absolute right-0 top-full mt-1 bg-white border 
+                  border-gray-200 rounded shadow-lg z-20 py-1 w-32"
+                >
+                  <button
+                    className="w-full text-left px-4 py-2 text-sm 
+                    hover:bg-gray-100 text-gray-700"
+                    onClick={() => {
+                      setShowUploadMenu(false)
+                      onUpload?.()
+                    }}
+                  >
+                    File Upload
+                  </button>
+                  <button
+                    className="w-full text-left px-4 py-2 text-sm 
+                    hover:bg-gray-100 text-gray-700"
+                    onClick={() => {
+                      setShowUploadMenu(false)
+                      onFolderUpload?.()
+                    }}
+                  >
+                    Folder Upload
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+        <button
+          onClick={handleDownloadSelected}
+          title="Download selected"
+          className={`p-1.5 hover:bg-gray-100 rounded text-gray-500 border 
+          border-gray-200 bg-white transition-colors ${
+            selectedIds.size === 0 ? "opacity-50 cursor-not-allowed" : ""
+          }`}
+          disabled={selectedIds.size === 0}
+        >
+          <DownloadIcon className="w-4 h-4" />
+        </button>
         <button
           onClick={onRefresh}
           title="Refresh"
@@ -185,9 +299,23 @@ const FileExplorer: React.FC<Props> = ({
       <div className="flex-1 overflow-y-auto py-2 tracking-tight text-sm">
         {renderTree(null)}
       </div>
+
+      <div
+        className="h-8 border-t border-gray-200 bg-white flex items-center 
+        justify-between px-4 text-xs font-mono text-gray-500 opacity-60 
+        select-none"
+      >
+        <span>
+          {selectedIds.size > 0
+            ? `${selectedIds.size} selected`
+            : "No selection"}
+        </span>
+        <span className="truncate ml-2" title={getSelectionStats()}>
+          {getSelectionStats()}
+        </span>
+      </div>
     </div>
   )
 }
 
 export { FileExplorer }
-export type { FileNode, FolderNode } from "@/app/lib/hooks/useFileExplorerHook"

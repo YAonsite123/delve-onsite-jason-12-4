@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react"
 import supabaseService from "@/app/lib/supabase/supabase.service"
 import { useRoomStore } from "@/app/lib/store/roomStore"
 import { isFileEditable } from "@/app/lib/utils/file-helper"
+import { FileNode } from "@/app/lib/hooks/useFileExplorerHook"
 
 interface UseFilePreviewProps {
   file: any | null
   zoomLevel?: number
   pan?: { x: number; y: number }
   onPanChange?: (pan: { x: number; y: number }) => void
+  selectedFiles?: FileNode[]
 }
 
 export const useFilePreviewHook = ({
@@ -15,6 +17,7 @@ export const useFilePreviewHook = ({
   zoomLevel = 100,
   pan = { x: 0, y: 0 },
   onPanChange,
+  selectedFiles,
 }: UseFilePreviewProps) => {
   const [state, setState] = useState<{
     textContent: string
@@ -112,4 +115,3 @@ export const useFilePreviewHook = ({
     handleMouseUp,
   }
 }
-

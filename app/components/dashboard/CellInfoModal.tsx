@@ -13,13 +13,13 @@ export const CellInfoModal: React.FC<CellInfoModalProps> = ({
   onClose,
 }) => {
   const totalSize = files.reduce((acc, curr) => acc + (curr.size_bytes || 0), 0)
-
+  
   const extCounts: Record<string, number> = {}
   files.forEach((f) => {
     const ext = f.extension.toLowerCase().replace(".", "") || "unknown"
     extCounts[ext] = (extCounts[ext] || 0) + 1
   })
-
+  
   const uniqueExtensions = Object.keys(extCounts).sort()
 
   const formatSize = (bytes: number) => {
@@ -60,7 +60,7 @@ export const CellInfoModal: React.FC<CellInfoModalProps> = ({
             <IoMdClose className="w-6 h-6" />
           </button>
         </div>
-
+        
         <div
           className="flex flex-col border border-gray-200 rounded-md 
           overflow-hidden"
@@ -79,7 +79,7 @@ export const CellInfoModal: React.FC<CellInfoModalProps> = ({
                 className="text-gray-900 text-sm text-right font-mono truncate 
                 ml-4 select-all max-w-[60%]"
               >
-                {item.value}
+                  {item.value}
               </span>
             </div>
           ))}

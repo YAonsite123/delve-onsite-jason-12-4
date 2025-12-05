@@ -6,6 +6,7 @@ import { AiOutlineFileUnknown } from "react-icons/ai"
 
 import { useFilePreviewHook } from "@/app/lib/hooks/useFilePreviewHook"
 import { formatBytes, getLanguageName } from "@/app/lib/utils/file-helper"
+import { FileNode } from "@/app/lib/hooks/useFileExplorerHook"
 
 interface FilePreviewProps {
   file: any | null
@@ -13,6 +14,7 @@ interface FilePreviewProps {
   zoomLevel?: number
   pan?: { x: number; y: number }
   onPanChange?: (pan: { x: number; y: number }) => void
+  selectedFiles?: FileNode[]
 }
 
 const FilePreview: React.FC<FilePreviewProps> = ({
@@ -21,6 +23,7 @@ const FilePreview: React.FC<FilePreviewProps> = ({
   zoomLevel = 100,
   pan = { x: 0, y: 0 },
   onPanChange,
+  selectedFiles = [],
 }) => {
   const {
     state,
@@ -35,11 +38,57 @@ const FilePreview: React.FC<FilePreviewProps> = ({
     zoomLevel,
     pan,
     onPanChange,
+    selectedFiles,
   })
 
   const { textContent, loading, isDragging, dimensions } = state
 
+  const getTotalSize = () => {
+    const total = selectedFiles.reduce((acc, f) => acc + f.size_bytes, 0)
+    return formatBytes(total)
+  }
+
+  const getStats = () => {
+    const counts: Record<string, number> = {}
+    selectedFiles.forEach((f) => {
+      const ext = f.extension ? `.${f.extension}` : "no-ext"
+      counts[ext] = (counts[ext] || 0) + 1
+    })
+
+    return Object.entries(counts)
+      .map(([ext, count]) => `(${count}) ${ext}`)
+      .join(", ")
+  }
+
+  const getFileNames = () => {
+    return selectedFiles.map((f) => f.filename).join(", ")
+  }
+
   const renderPreview = () => {
+    if (selectedFiles.length > 1) {
+      return (
+        <div
+          className="flex-1 flex flex-col items-center min-h-full 
+          justify-center text-gray-400 bg-white space-y-4 p-8 text-center"
+        >
+          <span className="text-8xl text-gray-900 font-semibold font-mono">
+            ({selectedFiles.length})
+          </span>
+          <span className="text-lg text-gray-600 font-mono">
+            {getTotalSize()}
+          </span>
+          <span className="text-lg text-gray-500 font-mono">{getStats()}</span>
+          <span
+            className="text-sm text-gray-400 font-mono max-w-md truncate 
+            opacity-70"
+            title={getFileNames()}
+          >
+            {getFileNames()}
+          </span>
+        </div>
+      )
+    }
+
     if (!file) {
       return (
         <div
@@ -160,21 +209,13 @@ const FilePreview: React.FC<FilePreviewProps> = ({
         <div className="text-center">
           <h3 className="text-lg font-medium text-gray-900">{file.filename}</h3>
           <p className="text-sm text-gray-500 mt-2">Preview not available</p>
-          <a
-            href={file.storage_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-block px-4 py-2 bg-blue-600 text-white 
-            rounded hover:bg-blue-700 transition-colors"
-          >
-            Download
-          </a>
         </div>
       </div>
     )
   }
 
   const renderFooter = () => {
+    if (selectedFiles.length > 1) return null
     if (!file) return null
 
     let linesCount = null

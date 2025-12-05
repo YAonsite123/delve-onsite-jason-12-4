@@ -12,7 +12,9 @@ interface Props {
   files: FileNode[]
   folders: FolderNode[]
   selectedFile: FileNode | null
+  selectedFiles?: FileNode[]
   onSelectFile: (file: FileNode) => void
+  onSelectFiles?: (files: FileNode[]) => void
   onFolderExpand: (folderId: string) => Promise<void>
   controlPanel: React.ReactNode
   zoomLevel: number
@@ -20,13 +22,18 @@ interface Props {
   onPanChange: (pan: { x: number; y: number }) => void
   onFilesDrop?: (files: FileList) => void
   onRefresh?: () => void
+  onUpload?: () => void
+  onFolderUpload?: () => void
+  isOwner?: boolean
 }
 
 const RoomContent: React.FC<Props> = ({
   files,
   folders,
   selectedFile,
+  selectedFiles = [],
   onSelectFile,
+  onSelectFiles,
   onFolderExpand,
   controlPanel,
   zoomLevel,
@@ -34,6 +41,9 @@ const RoomContent: React.FC<Props> = ({
   onPanChange,
   onFilesDrop,
   onRefresh,
+  onUpload,
+  onFolderUpload,
+  isOwner = false,
 }) => {
   return (
     <main
@@ -44,12 +54,17 @@ const RoomContent: React.FC<Props> = ({
         files={files}
         folders={folders}
         onFileSelect={onSelectFile}
+        onSelectFiles={onSelectFiles}
         onFolderExpand={onFolderExpand}
         onFilesDrop={onFilesDrop}
         onRefresh={onRefresh}
+        onUpload={onUpload}
+        onFolderUpload={onFolderUpload}
+        isOwner={isOwner}
       />
       <FilePreview
         file={selectedFile}
+        selectedFiles={selectedFiles}
         toolbar={controlPanel}
         zoomLevel={zoomLevel}
         pan={pan}

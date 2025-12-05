@@ -15,15 +15,15 @@ const CreateRoomButton = () => {
     const result = response
 
     if (!result.success || !result.data) {
-      setLoading(false)
-      return
+      setLoading(false) 
+      return 
     }
-
+        
     router.push(`/rooms/${result.data.id}`)
   }
 
   return (
-    <button
+    <button 
       className="px-4 py-1.5 bg-blue-600 gap-x-1 text-white border-gray-100 
       border-[0.75px] border-opacity-10 rounded-sm items-center justify-center 
       flex flex-row space-x-1 border hover:bg-blue-700 cursor-pointer"

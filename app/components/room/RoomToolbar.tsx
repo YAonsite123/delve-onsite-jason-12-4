@@ -1,74 +1,17 @@
 "use client"
 
-import React, { useState } from "react"
+import React from "react"
 import { OpenInNewWindowIcon } from "@radix-ui/react-icons"
-import {
-  AiOutlineFileAdd,
-  AiOutlineFileExclamation,
-  AiOutlineMinus,
-} from "react-icons/ai"
+import { AiOutlineMinus } from "react-icons/ai"
 import { FaCheck } from "react-icons/fa6"
-import { GoFileZip, GoPlus } from "react-icons/go"
+import { GoPlus } from "react-icons/go"
 import { GrInProgress } from "react-icons/gr"
 import { HiMiniMagnifyingGlass } from "react-icons/hi2"
 import { IoMdDownload } from "react-icons/io"
 
-import { HiddenPatternsModal } from "./HiddenPatternsModal"
-
 import { useRoomStore } from "@/app/lib/store/roomStore"
 
-interface AdministrativeControlsProps {
-  isOwner: boolean
-  onUpload?: () => void
-  onImport?: () => void
-  roomId?: string
-}
-
-const AdministrativeControls: React.FC<AdministrativeControlsProps> = ({
-  isOwner,
-  onUpload,
-  onImport,
-  roomId,
-}) => {
-  const [showHiddenPatterns, setShowHiddenPatterns] = useState(false)
-
-  if (!isOwner) return null
-  return (
-    <>
-      <button
-        onClick={onUpload}
-        title="Upload"
-        className="hover:opacity-60 cursor-pointer"
-      >
-        <AiOutlineFileAdd className="w-5 h-5" />
-      </button>
-      <button
-        onClick={onImport}
-        title="Import"
-        className="hover:opacity-60 cursor-pointer"
-      >
-        <GoFileZip className="w-5 h-5" />
-      </button>
-      <button
-        onClick={() => setShowHiddenPatterns(true)}
-        title="Hidden File Patterns"
-        className="hover:opacity-60 cursor-pointer"
-      >
-        <AiOutlineFileExclamation className="w-5 h-5" />
-      </button>
-      {showHiddenPatterns && roomId && (
-        <HiddenPatternsModal
-          roomId={roomId}
-          onClose={() => setShowHiddenPatterns(false)}
-        />
-      )}
-    </>
-  )
-}
-
 interface RoomToolbarProps {
-  onUpload?: () => void
-  onImport?: () => void
   onAddFolder?: () => void
   isOwner?: boolean
   roomId?: string
@@ -77,11 +20,10 @@ interface RoomToolbarProps {
   onResetZoom?: () => void
   onDownload?: () => void
   onOpenNewTab?: () => void
+  zoomEnabled?: boolean
 }
 
 const RoomToolbar: React.FC<RoomToolbarProps> = ({
-  onUpload,
-  onImport,
   onAddFolder,
   isOwner = false,
   roomId,
@@ -90,13 +32,15 @@ const RoomToolbar: React.FC<RoomToolbarProps> = ({
   onResetZoom,
   onDownload,
   onOpenNewTab,
+  zoomEnabled = true,
 }) => {
   const { saveStatus } = useRoomStore()
 
   return (
     <main
-      className="w-full h-10 bg-gray-50 border-b border-gray-200 flex flex-row 
-      items-center px-4 justify-between"
+      className="w-full h-10 border-b border-gray-200 flex flex-row 
+      items-center px-4 justify-between 
+      bg-[repeating-linear-gradient(45deg,_#ffffff_0px,_#ffffff_20px,_rgba(52,144,220,0.05)_20px,_rgba(52,144,220,0.05)_40px)]"
     >
       <div
         className="flex flex-row items-center space-x-6 text-gray-900 h-full 
@@ -110,21 +54,36 @@ const RoomToolbar: React.FC<RoomToolbarProps> = ({
             <button
               onClick={onZoomIn || onAddFolder}
               title={onZoomIn ? "Zoom In" : "New Folder"}
-              className="hover:opacity-60 cursor-pointer"
+              className={`cursor-pointer ${
+                !zoomEnabled
+                  ? "opacity-30 pointer-events-none"
+                  : "hover:opacity-60"
+              }`}
+              disabled={!zoomEnabled}
             >
               <GoPlus className="w-5 h-5" />
             </button>
             <button
               onClick={onResetZoom}
               title="Reset Zoom"
-              className="hover:opacity-60 cursor-pointer"
+              className={`cursor-pointer ${
+                !zoomEnabled
+                  ? "opacity-30 pointer-events-none"
+                  : "hover:opacity-60"
+              }`}
+              disabled={!zoomEnabled}
             >
               <HiMiniMagnifyingGlass className="w-5 h-5" />
             </button>
             <button
               onClick={onZoomOut}
               title="Zoom Out"
-              className="hover:opacity-60 cursor-pointer"
+              className={`cursor-pointer ${
+                !zoomEnabled
+                  ? "opacity-30 pointer-events-none"
+                  : "hover:opacity-60"
+              }`}
+              disabled={!zoomEnabled}
             >
               <AiOutlineMinus className="w-5 h-5" />
             </button>
@@ -157,12 +116,6 @@ const RoomToolbar: React.FC<RoomToolbarProps> = ({
           >
             <OpenInNewWindowIcon className="w-5 h-5" />
           </button>
-          <AdministrativeControls
-            isOwner={isOwner}
-            onUpload={onUpload}
-            onImport={onImport}
-            roomId={roomId}
-          />
         </div>
       </div>
     </main>

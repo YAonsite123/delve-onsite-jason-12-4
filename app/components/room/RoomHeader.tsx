@@ -6,6 +6,9 @@ import { InfoCircledIcon } from "@radix-ui/react-icons"
 import { FaRegEye, FaUserEdit } from "react-icons/fa"
 import { GiDoor, GiExitDoor } from "react-icons/gi"
 import { IoMdShare } from "react-icons/io"
+import { AiOutlineFileExclamation } from "react-icons/ai"
+
+import { HiddenPatternsModal } from "./HiddenPatternsModal"
 
 interface RoomHeaderProps {
   roomName: string
@@ -14,6 +17,7 @@ interface RoomHeaderProps {
   ownerEmail?: string
   onShare?: () => void
   onInfo?: () => void
+  roomId?: string
 }
 
 const RoomHeader: React.FC<RoomHeaderProps> = ({
@@ -23,11 +27,13 @@ const RoomHeader: React.FC<RoomHeaderProps> = ({
   ownerEmail,
   onShare,
   onInfo,
+  roomId,
 }) => {
   const [state, setState] = useState({
     isEditing: false,
     isExiting: false,
     name: roomName,
+    showHiddenPatterns: false,
   })
 
   const updateState = (updates: Partial<typeof state>) => {
@@ -112,6 +118,26 @@ const RoomHeader: React.FC<RoomHeaderProps> = ({
             <FaRegEye className="w-4 h-4 text-gray-900" />
           )}
         </div>
+
+        {isOwner && (
+          <>
+            <button
+              onClick={() => updateState({ showHiddenPatterns: true })}
+              title="Hidden File Patterns"
+              className="text-gray-900 hover:opacity-60 transition-opacity 
+              cursor-pointer"
+            >
+              <AiOutlineFileExclamation className="w-5 h-5" />
+            </button>
+            {state.showHiddenPatterns && roomId && (
+              <HiddenPatternsModal
+                roomId={roomId}
+                onClose={() => updateState({ showHiddenPatterns: false })}
+              />
+            )}
+          </>
+        )}
+
         <button
           onClick={onShare}
           className="text-gray-900 hover:opacity-60 transition-opacity 

@@ -4,7 +4,7 @@ import React from "react"
 import { FaLink } from "react-icons/fa6"
 import { IoMdClose } from "react-icons/io"
 import { IoPersonRemoveSharp } from "react-icons/io5"
-import { ShadowNoneIcon } from "@radix-ui/react-icons"
+import { ShadowNoneIcon } from "@radix-ui/react-icons" 
 
 import { useShareModalHook } from "@/app/lib/hooks/useShareModalHook"
 
@@ -33,7 +33,7 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
         className="absolute inset-0 bg-black/30 backdrop-blur-sm"
         onClick={onClose}
       />
-
+      
       <div
         className="relative bg-white rounded-lg shadow-xl w-full max-w-md 
         overflow-hidden animate-in fade-in zoom-in duration-200 p-6"
@@ -57,13 +57,13 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
               onChange={(e) => updateState({ email: e.target.value })}
               className={`w-full p-3 border rounded text-black outline-none 
               transition-colors ${
-                emailStatus === "success"
-                  ? "border-green-500 ring-1 ring-green-500"
+                emailStatus === "success" 
+                  ? "border-green-500 ring-1 ring-green-500" 
                   : emailStatus === "invited"
-                  ? "border-blue-500 ring-1 ring-blue-500"
-                  : emailStatus === "not_found"
-                  ? "border-yellow-500 ring-1 ring-yellow-500"
-                  : "border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    ? "border-blue-500 ring-1 ring-blue-500"
+                    : emailStatus === "not_found" 
+                      ? "border-yellow-500 ring-1 ring-yellow-500" 
+                      : "border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               }`}
             />
           </form>
@@ -104,14 +104,14 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
                     </div>
                     <p className="text-sm text-gray-900">{userEmail}</p>
                   </div>
-                  <button
-                    onClick={() => handleRemoveUser(userEmail)}
+                  <button 
+                        onClick={() => handleRemoveUser(userEmail)}
                     className="text-gray-400 hover:text-red-600 
                     transition-colors p-1"
-                    title="Remove access"
-                  >
-                    <IoPersonRemoveSharp className="w-4 h-4" />
-                  </button>
+                        title="Remove access"
+                    >
+                        <IoPersonRemoveSharp className="w-4 h-4" />
+                    </button>
                 </div>
               ))}
             </div>
@@ -122,7 +122,7 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
               <h3 className="text-sm font-medium text-gray-700">
                 Codes with access
               </h3>
-              <button
+              <button 
                 onClick={generateCode}
                 disabled={loading}
                 className="text-xs text-blue-600 hover:text-blue-700 
@@ -131,7 +131,7 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
                 + Generate new code
               </button>
             </div>
-
+            
             <div className="space-y-2 max-h-40 overflow-y-auto">
               {codes.length === 0 && (
                 <p className="text-sm text-gray-400 italic">No active codes</p>
@@ -146,41 +146,41 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
                     className="text-sm font-mono text-gray-800 tracking-wide"
                     title={code.code}
                   >
-                    {truncateCode(code.code)}
+                      {truncateCode(code.code)}
                   </code>
                   <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => handleCopy(code.code)}
+                  <button 
+                        onClick={() => handleCopy(code.code)}
                       className="p-1.5 text-gray-500 hover:text-blue-600 
                       hover:bg-blue-50 rounded-md transition-colors"
-                      title="Copy code"
-                    >
-                      <FaLink className="w-4 h-4 text-blue-500" />
+                    title="Copy code"
+                  >
+                        <FaLink className="w-4 h-4 text-blue-500" />
                     </button>
-                    <button
-                      onClick={() => handleRevoke(code.id)}
+                    <button 
+                        onClick={() => handleRevoke(code.id)}
                       className="p-1.5 text-gray-500 hover:text-red-600 
                       hover:bg-red-50 rounded-md transition-colors"
-                      title="Revoke code"
+                        title="Revoke code"
                     >
-                      <ShadowNoneIcon className="w-4 h-4 text-red-500" />
-                    </button>
+                        <ShadowNoneIcon className="w-4 h-4 text-red-500" /> 
+                  </button>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-
+          
           {status === "copied" && (
             <div
               className="text-xs text-green-600 text-center mt-2 font-medium 
               animate-pulse"
             >
-              Code copied to clipboard!
-            </div>
+                  Code copied to clipboard!
+              </div>
           )}
         </div>
-
+        
         <div className="mt-6 flex justify-between items-center">
           <button
             onClick={() => {
@@ -195,12 +195,12 @@ const ShareModal: React.FC<ShareModalProps> = ({ roomId, onClose }) => {
             <FaLink className="mr-2" /> Copy share link
           </button>
 
-          <button
+          <button 
             onClick={onClose}
             className="px-4 py-2 bg-blue-600 text-white rounded 
             hover:bg-blue-700 font-medium"
           >
-            Done
+                Done
           </button>
         </div>
       </div>

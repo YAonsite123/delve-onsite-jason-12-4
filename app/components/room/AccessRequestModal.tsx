@@ -46,7 +46,7 @@ const AccessRequestModal: React.FC<{
           You do not have permission to view this room. Please enter an access
           code.
         </p>
-
+        
         <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
           <input
             placeholder={
@@ -65,8 +65,8 @@ const AccessRequestModal: React.FC<{
                 : "border-gray-300 focus:border-blue-500"
             }`}
           />
-          <button
-            type="submit"
+          <button 
+            type="submit" 
             disabled={state.loading}
             className="p-3 bg-blue-600 text-white rounded font-medium 
             hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
@@ -74,7 +74,7 @@ const AccessRequestModal: React.FC<{
             {state.loading ? "Verifying your tokens" : "Access room"}
           </button>
         </form>
-
+        
         <div
           className="flex flex-col justify-center items-center text-sm 
           text-gray-500"

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react"
 import { FaLink } from "react-icons/fa6"
 import { IoMdClose } from "react-icons/io"
-import { ShadowNoneIcon } from "@radix-ui/react-icons"
+import { ShadowNoneIcon } from "@radix-ui/react-icons" 
 
 import supabaseService from "@/app/lib/supabase/supabase.service"
 
@@ -50,7 +50,7 @@ export const AccessCodesModal: React.FC<AccessCodesModalProps> = ({
       )
     )
       return
-
+    
     const response = await supabaseService.revokeCode(codeId)
     if (response.success) {
       updateState({
@@ -79,9 +79,9 @@ export const AccessCodesModal: React.FC<AccessCodesModalProps> = ({
 
   const generateNewCode = async () => {
     const response = await supabaseService.generateCode(roomId)
-    if (response.success) {
+      if (response.success) {
       fetchCodes()
-    }
+      }
   }
 
   const { codes, loading, status } = state
@@ -95,7 +95,7 @@ export const AccessCodesModal: React.FC<AccessCodesModalProps> = ({
         className="absolute inset-0 bg-black/30 backdrop-blur-sm"
         onClick={onClose}
       />
-
+      
       <div
         className="relative bg-white rounded-lg shadow-xl w-full max-w-md 
         overflow-hidden p-6 m-4"
@@ -112,13 +112,13 @@ export const AccessCodesModal: React.FC<AccessCodesModalProps> = ({
 
         <div className="space-y-4">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm text-gray-500">Active codes</span>
-            <button
-              onClick={generateNewCode}
-              className="text-xs text-blue-600 hover:underline font-medium"
-            >
-              + Generate new
-            </button>
+             <span className="text-sm text-gray-500">Active codes</span>
+             <button 
+                onClick={generateNewCode}
+                className="text-xs text-blue-600 hover:underline font-medium"
+             >
+                + Generate new
+             </button>
           </div>
 
           {loading && codes.length === 0 ? (
@@ -130,60 +130,60 @@ export const AccessCodesModal: React.FC<AccessCodesModalProps> = ({
               className="text-center py-8 text-gray-400 text-sm bg-gray-50 
               rounded-md border border-dashed border-gray-200"
             >
-              No active access codes found.
-            </div>
+                 No active access codes found.
+             </div>
           ) : (
-            <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-              {codes.map((code) => (
+             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                {codes.map((code) => (
                 <div
                   key={code.id}
                   className="flex justify-between items-center p-3 bg-gray-50 
                   rounded border border-gray-100 hover:border-gray-300 
                   transition-colors"
                 >
-                  <div className="flex flex-col">
+                    <div className="flex flex-col">
                     <code
                       className="text-sm font-mono text-gray-900 font-semibold 
                       tracking-wide"
                       title={code.code}
                     >
-                      {truncateCode(code.code)}
-                    </code>
-                    <span className="text-[10px] text-gray-400 uppercase">
-                      Created {new Date(code.created_at).toLocaleDateString()}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => handleCopy(code.code)}
+                            {truncateCode(code.code)}
+                        </code>
+                        <span className="text-[10px] text-gray-400 uppercase">
+                            Created {new Date(code.created_at).toLocaleDateString()}
+                        </span>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <button 
+                        onClick={() => handleCopy(code.code)}
                       className="p-1.5 text-gray-500 hover:text-blue-600 
                       hover:bg-blue-50 rounded-md transition-colors"
-                      title="Copy code"
-                    >
-                      <FaLink className="w-4 h-4 text-blue-500" />
-                    </button>
-                    <button
-                      onClick={() => handleRevoke(code.id)}
+                        title="Copy code"
+                      >
+                        <FaLink className="w-4 h-4 text-blue-500" />
+                      </button>
+                      <button 
+                        onClick={() => handleRevoke(code.id)}
                       className="p-1.5 text-gray-500 hover:text-red-600 
                       hover:bg-red-50 rounded-md transition-colors"
-                      title="Revoke code"
-                    >
-                      <ShadowNoneIcon className="w-4 h-4 text-red-500" />
-                    </button>
+                        title="Revoke code"
+                      >
+                        <ShadowNoneIcon className="w-4 h-4 text-red-500" /> 
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+             </div>
           )}
-
+          
           {status === "copied" && (
             <div
               className="text-xs text-green-600 text-center mt-2 font-medium 
               animate-pulse"
             >
-              Code copied to clipboard!
-            </div>
+                  Code copied to clipboard!
+              </div>
           )}
         </div>
       </div>

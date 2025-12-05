@@ -43,11 +43,11 @@ export const HiddenPatternsModal: React.FC<HiddenPatternsModalProps> = ({
 
   const fetchFiles = async () => {
     const response = await supabaseService.fetchRoomContent(roomId)
-    if (response.success && response.data) {
+      if (response.success && response.data) {
       updateState({
         allFiles: [...(response.data.files || []), ...(response.data.folders || [])],
       })
-    }
+      }
   }
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export const HiddenPatternsModal: React.FC<HiddenPatternsModalProps> = ({
         className="absolute inset-0 bg-black/30 backdrop-blur-sm"
         onClick={onClose}
       />
-
+      
       <div
         className="relative bg-white rounded-lg shadow-xl w-full max-w-md 
         overflow-hidden p-6 m-4"
@@ -130,37 +130,37 @@ export const HiddenPatternsModal: React.FC<HiddenPatternsModalProps> = ({
         <form onSubmit={handleAdd} className="flex flex-col space-y-2 mb-6">
           <div className="flex flex-row space-x-2">
             <input
-              type="text"
-              placeholder="Enter glob pattern (e.g. *.env)"
+                type="text"
+                placeholder="Enter glob pattern (e.g. *.env)"
               value={state.newPattern}
               onChange={(e) => updateState({ newPattern: e.target.value })}
               className="flex-1 p-2 border border-gray-300 rounded text-sm 
               outline-none focus:border-blue-500 text-black"
             />
-            <button
-              type="submit"
+            <button 
+                type="submit" 
               className="px-4 py-2 bg-blue-600 text-white text-sm rounded 
               hover:bg-blue-700 font-medium disabled:opacity-50"
               disabled={!state.newPattern.trim()}
             >
-              Add
+                Add
             </button>
           </div>
-
+          
           {state.allFiles.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-2">
-              {suggestions.map((name, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleSuggestionClick(name)}
+              <div className="flex flex-wrap gap-2 mt-2">
+                  {suggestions.map((name, idx) => (
+                      <button 
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSuggestionClick(name)}
                   className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 
                   px-2 py-1 rounded transition-colors"
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
+                      >
+                          {name}
+                      </button>
+                  ))}
+              </div>
           )}
         </form>
 
@@ -176,7 +176,7 @@ export const HiddenPatternsModal: React.FC<HiddenPatternsModalProps> = ({
               No patterns set. All files are visible.
             </p>
           )}
-
+          
           {state.patterns.map((p) => {
             const count = getMatchCount(p.pattern)
             return (
@@ -196,17 +196,17 @@ export const HiddenPatternsModal: React.FC<HiddenPatternsModalProps> = ({
                     title={`${count} files currently match this pattern`}
                   >
                     {count} match{count !== 1 && "es"}
-                  </span>
-                  <button
-                    onClick={() => handleDelete(p.id)}
+                    </span>
+                    <button 
+                        onClick={() => handleDelete(p.id)}
                     className="text-gray-400 hover:text-red-600 
                     transition-colors p-1"
-                    title="Remove pattern"
-                  >
-                    <MdDelete className="w-4 h-4" />
-                  </button>
+                        title="Remove pattern"
+                    >
+                        <MdDelete className="w-4 h-4" />
+                    </button>
                 </div>
-              </div>
+                </div>
             )
           })}
         </div>
