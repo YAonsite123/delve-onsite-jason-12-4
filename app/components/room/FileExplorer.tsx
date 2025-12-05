@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa"
 import { CiFileOff } from "react-icons/ci"
 import { HiMiniMagnifyingGlass } from "react-icons/hi2"
+import { ReloadIcon } from "@radix-ui/react-icons"
 
 export type FileNode = {
   id: string;
@@ -23,6 +24,7 @@ export type FileNode = {
   storage_url: string;
   folder_id: string | null;
   created_at: string;
+  hidden?: boolean;
 };
 
 export type FolderNode = {
@@ -32,6 +34,7 @@ export type FolderNode = {
   name: string;
   created_at: string;
   children?: (FolderNode | FileNode)[];
+  hidden?: boolean;
 };
 
 interface Props {
@@ -39,6 +42,8 @@ interface Props {
   folders: FolderNode[];
   onFileSelect: (file: FileNode) => void;
   onFolderExpand: (folderId: string) => Promise<void>;
+  onFilesDrop?: (files: FileList) => void;
+  onRefresh?: () => void;
 }
 
 const FileIcon: React.FC<{ mimeType: string }> = ({ mimeType }) => {
@@ -48,7 +53,7 @@ const FileIcon: React.FC<{ mimeType: string }> = ({ mimeType }) => {
   return <FaRegFile className="w-4 h-4 text-gray-600" />
 }
 
-const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderExpand }) => {
+const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderExpand, onFilesDrop, onRefresh }) => {
   const [state, setState] = React.useState<{
     searchQuery: string;
     expandedFolders: Set<string>;
@@ -58,6 +63,26 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
     expandedFolders: new Set(),
     loadedFolders: new Set(),
   })
+
+  const [isDraggingOver, setIsDraggingOver] = React.useState(false);
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDraggingOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDraggingOver(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDraggingOver(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        onFilesDrop?.(e.dataTransfer.files);
+    }
+  };
 
   const toggle = async (folderId: string) => {
     const newExpanded = new Set(state.expandedFolders)
@@ -102,7 +127,7 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
     return (
       <div className="flex flex-col">
         {currentFolders.map(folder => (
-          <div key={folder.id}>
+          <div key={folder.id} className={folder.hidden ? "opacity-60" : ""}>
             <div 
               className={`
                 flex items-center py-1 px-2 cursor-pointer hover:bg-gray-100 text-gray-700 select-none
@@ -127,7 +152,7 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
         {currentFiles.map(file => (
           <div 
             key={file.id}
-            className="flex items-center py-1 px-2 cursor-pointer hover:bg-gray-100 text-gray-600 hover:text-black transition-colors"
+            className={`flex items-center py-1 px-2 cursor-pointer hover:bg-gray-100 text-gray-600 hover:text-black transition-colors ${file.hidden ? "opacity-60" : ""}`}
             style={{ paddingLeft: `${depth * 12 + 24}px` }}
             onClick={() => onFileSelect(file)}
           >
@@ -142,9 +167,21 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
   }
 
   return (
-    <div className="flex flex-col h-full bg-white text-black border-r border-gray-200">
-      <div className="p-3 border-b border-gray-200">
-        <div className="relative flex items-center bg-gray-50 rounded px-2 py-1 border border-gray-200 focus-within:border-blue-500">
+    <div 
+        className="flex flex-col h-full bg-white text-black border-r border-gray-200 relative"
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+    >
+      {isDraggingOver && (
+          <div className="absolute inset-0 bg-blue-50/90 z-50 flex flex-col items-center justify-center border-2 border-blue-500 border-dashed m-2 rounded-lg backdrop-blur-sm pointer-events-none">
+              <FaFolderOpen className="w-12 h-12 text-blue-500 mb-2" />
+              <p className="text-blue-600 font-medium text-lg">Drop files here</p>
+          </div>
+      )}
+
+      <div className="p-3 border-b border-gray-200 flex items-center space-x-2">
+        <div className="relative flex-1 flex items-center bg-gray-50 rounded px-2 py-1 border border-gray-200 focus-within:border-blue-500">
           <HiMiniMagnifyingGlass className="w-4 h-4 text-gray-400 mr-2" />
           <input 
             type="text"
@@ -154,6 +191,13 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
             onChange={(e) => setState(prev => ({ ...prev, searchQuery: e.target.value }))}
           />
         </div>
+        <button 
+            onClick={onRefresh} 
+            title="Refresh" 
+            className="p-1.5 hover:bg-gray-100 rounded text-gray-500 border border-gray-200 bg-white transition-colors"
+        >
+            <ReloadIcon className="w-4 h-4" />
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto py-2 tracking-tight text-sm">
@@ -164,4 +208,3 @@ const FileExplorer: React.FC<Props> = ({ files, folders, onFileSelect, onFolderE
 }
 
 export { FileExplorer }
-

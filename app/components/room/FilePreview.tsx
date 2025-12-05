@@ -5,6 +5,7 @@ import Editor from "@monaco-editor/react";
 import supabaseService from "@/app/lib/services/supabase.service";
 import { useRoomStore } from "@/app/lib/store/roomStore";
 import { FaLink } from "react-icons/fa6";
+import { formatBytes, getLanguageName, isFileEditable } from "@/app/lib/utils/file-helper";
 
 interface FilePreviewProps {
   file: any | null;
@@ -34,13 +35,7 @@ const FilePreview: React.FC<FilePreviewProps> = ({
     setDimensions(null);
   }, [file]);
 
-  const isEditable = file && (
-    file.mime_type?.startsWith("text/") || 
-    file.mime_type === "application/json" ||
-    file.mime_type === "application/javascript" ||
-    file.mime_type === "application/xml" ||
-    ["md", "ts", "tsx", "js", "jsx", "py", "html", "css", "txt", "json", "sql"].includes(file.extension)
-  );
+  const isEditable = file && isFileEditable(file.extension, file.mime_type);
 
   useEffect(() => {
     if (file && isEditable) {
@@ -193,48 +188,22 @@ const FilePreview: React.FC<FilePreviewProps> = ({
 
   const renderFooter = () => {
     if (!file) return null;
-    
-    const formatSize = (bytes: number) => {
-        if (bytes === 0) return '0 B';
-        const k = 1024;
-        const sizes = ['B', 'KB', 'MB', 'GB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-    };
 
     let linesCount = null;
     if (isEditable && textContent) {
         linesCount = textContent.split(/\r\n|\r|\n/).length;
     }
 
-    const getLanguageLabel = () => {
-        if (!file) return '';
-        const ext = file.extension;
-        const mime = file.mime_type;
-        
-        if (ext === 'ts' || ext === 'tsx') return 'TypeScript';
-        if (ext === 'js' || ext === 'jsx') return 'JavaScript';
-        if (ext === 'py' || mime?.includes('python')) return 'Python';
-        if (ext === 'md') return 'Markdown';
-        if (ext === 'html') return 'HTML';
-        if (ext === 'css') return 'CSS';
-        if (ext === 'json') return 'JSON';
-        if (ext === 'sql') return 'SQL';
-        if (ext === 'txt') return 'Plain Text';
-        
-        return mime; 
-    };
-
     return (
         <div className="h-8 border-t border-gray-200 bg-white flex items-center justify-between px-4 text-xs font-mono text-gray-500 opacity-60 select-none">
             <div className="flex space-x-4">
-                <span>{formatSize(file.size_bytes)}</span>
+                <span>{formatBytes(file.size_bytes)}</span>
                 <span>{new Date(file.created_at).toLocaleString()}</span>
             </div>
             <div className="flex space-x-4">
                 {dimensions && <span>{dimensions.width}x{dimensions.height}</span>}
                 {linesCount !== null && <span>{linesCount} lines</span>}
-                <span>{getLanguageLabel()}</span>
+                <span>{getLanguageName(file.extension, file.mime_type)}</span>
             </div>
         </div>
     );

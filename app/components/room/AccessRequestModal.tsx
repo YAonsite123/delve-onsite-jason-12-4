@@ -46,16 +46,22 @@ const AccessRequestModal: React.FC<{ roomId: string, onSuccess: () => void }> = 
           <button 
             type="submit" 
             disabled={loading}
-            className="p-3 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 disabled:opacity-50"
+            className="p-3 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
           >
-            {loading ? "Verifying..." : "Access Room"}
+            {loading ? "Verifying your tokens" : "Access room"}
           </button>
         </form>
         
-        <div className="text-sm text-gray-500">
+        <div className="flex flex-col justify-center items-center text-sm text-gray-500">
           <span>or </span>
-          <button className="text-blue-600 hover:underline ml-1" onClick={() => alert("Contact the room owner directly.")}>
-            request access from the owner
+          <div className="flex flex-row justify-center items-center space-x-2"></div>
+          <br />
+          <button className="text-blue-600 hover:underline ml-1 cursor-pointer" onClick={() => alert("Contact the room owner directly.")}>
+            Request access from the owner
+          </button>
+          {"-"}
+          <button className="text-blue-600 hover:underline ml-1 cursor-pointer" onClick={() => alert("Contact the room owner directly.")}>
+            Sign in
           </button>
         </div>
       </div>

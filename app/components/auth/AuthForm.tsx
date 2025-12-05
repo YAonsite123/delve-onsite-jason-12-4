@@ -1,3 +1,8 @@
+/**
+ * @deprecated / @messy
+ * TODO: Uses native window.alert for error handling.
+ * Refactor to use a toast notification system for better UX.
+ */
 "use client"
 import { useState } from "react"
 import supabase_client from "@/app/lib/supabase/client"
@@ -16,7 +21,7 @@ const AuthForm = () => {
     const { error } = await supabase_client.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: `${window.location.origin}/callback`,
       },
     })
     if (error) {
@@ -36,7 +41,7 @@ const AuthForm = () => {
         email, 
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`
+          emailRedirectTo: `${window.location.origin}/callback`
         }
       })
       error = res.error
@@ -102,7 +107,7 @@ const AuthForm = () => {
             <button 
               type="submit"
               disabled={loading}
-              className="w-full bg-black text-white font-medium py-2.5 rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-70 flex justify-center"
+              className="w-full bg-black text-white font-medium py-2.5 rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-70 flex justify-center cursor-pointer"
             >
               {loading ? "Loading..." : (isSignUp ? "Sign Up" : "Continue")}
             </button>
@@ -116,7 +121,7 @@ const AuthForm = () => {
           <button 
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full flex items-center justify-center space-x-3 border border-gray-300 py-2.5 rounded-lg hover:bg-gray-50 transition-colors font-medium text-gray-700 disabled:opacity-70"
+            className="w-full flex items-center justify-center space-x-3 border border-gray-300 py-2.5 rounded-lg hover:bg-gray-50 transition-colors font-medium text-gray-700 disabled:opacity-70 cursor-pointer"
           >
             <FcGoogle className="w-5 h-5" />
             <span>Continue with Google</span>
@@ -126,7 +131,7 @@ const AuthForm = () => {
             {isSignUp ? "Already have an account? " : "Don't have an account? "}
             <button 
               onClick={() => setIsSignUp(!isSignUp)} 
-              className="text-blue-600 hover:underline font-medium"
+              className="text-blue-600 hover:underline font-medium cursor-pointer"
             >
               {isSignUp ? "Log in" : "Sign up"}
             </button>

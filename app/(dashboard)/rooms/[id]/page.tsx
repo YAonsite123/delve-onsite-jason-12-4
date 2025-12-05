@@ -11,6 +11,8 @@ import { AccessRequestModal } from "@/app/components/room/AccessRequestModal"
 import { RoomInfoModal } from "@/app/components/room/RoomInfoModal"
 import { uploadEntries } from "@/app/lib/utils/upload-helper"
 
+import { minimatch } from 'minimatch';
+
 const RoomPage = () => {
   const params = useParams()
   const roomId = params.id as string
@@ -156,6 +158,15 @@ const RoomPage = () => {
     if (folderInputRef.current) folderInputRef.current.value = ""
   }
 
+  const handleFilesDrop = async (files: FileList) => {
+    const entries = Array.from(files).map(f => ({
+        path: f.webkitRelativePath || f.name, // webkitRelativePath works for folders dropped
+        file: f
+    }));
+    await uploadEntries(entries, roomId, null);
+    await refresh();
+  };
+
   const handleZoomIn = () => setZoomLevel(prev => Math.min(prev + 10, 200))
   const handleZoomOut = () => setZoomLevel(prev => Math.max(prev - 10, 10))
   const handleResetZoom = () => {
@@ -233,11 +244,14 @@ const RoomPage = () => {
         zoomLevel={zoomLevel}
         pan={pan}
         onPanChange={setPan}
+        onFilesDrop={handleFilesDrop}
+        onRefresh={refresh}
         controlPanel={
           <RoomToolbar 
             onUpload={handleUpload} 
             onImport={handleImport}
-            isOwner={state.currentUser?.id === state.ownerId} 
+            isOwner={state.currentUser?.id === state.ownerId}
+            roomId={roomId}
             onZoomIn={handleZoomIn}
             onZoomOut={handleZoomOut}
             onResetZoom={handleResetZoom}

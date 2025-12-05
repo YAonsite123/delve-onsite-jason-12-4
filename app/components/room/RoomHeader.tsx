@@ -2,7 +2,7 @@
 import React from "react"
 import Link from "next/link"
 import { InfoCircledIcon } from "@radix-ui/react-icons"
-import { GiDoor } from "react-icons/gi"
+import { GiDoor, GiExitDoor } from "react-icons/gi"
 import { FaRegEye } from "react-icons/fa6"
 import { FaUserEdit } from "react-icons/fa"
 import { IoMdShare } from "react-icons/io"
@@ -18,6 +18,7 @@ interface RoomHeaderProps {
 
 const RoomHeader: React.FC<RoomHeaderProps> = ({ roomName, onRename, isOwner, ownerEmail, onShare, onInfo }) => {
   const [isEditing, setIsEditing] = React.useState(false)
+  const [isExiting, setIsExiting] = React.useState(false)
   const [name, setName] = React.useState(roomName)
 
   React.useEffect(() => {
@@ -38,12 +39,21 @@ const RoomHeader: React.FC<RoomHeaderProps> = ({ roomName, onRename, isOwner, ow
       handleSubmit()
     }
   }
-
   return (
     <main className="h-auto border-t-[0.25px] border-opacity-10 flex flex-row px-4 py-2 justify-between align-baseline">
       <div className="flex flex-row items-center">
-        <Link href="/" className="hover:opacity-60 cursor-pointer">
-          <GiDoor className="w-5 h-5 mr-2 text-gray-900" />
+        {/* ExitOnHover rewritten to icon-switch on hover (not touch) */}
+        <Link
+          href="/"
+          className="hover:opacity-60 cursor-pointer group"
+          onMouseEnter={() => setIsExiting(true)}
+          onMouseLeave={() => setIsExiting(false)}
+        >
+          {!isExiting ? (
+            <GiDoor className="w-5 h-5 mr-2 text-gray-900 transition-all" />
+          ) : (
+            <GiExitDoor className="w-5 h-5 mr-2 text-gray-900 transition-all" />
+          )}
         </Link>
         <div className="flex flex-row items-center">
           <div className="flex flex-col">
@@ -67,7 +77,6 @@ const RoomHeader: React.FC<RoomHeaderProps> = ({ roomName, onRename, isOwner, ow
               </h1>
             )}
           </div>
-
         </div>
       </div>
       <div className="flex flex-row space-x-4 items-center">
@@ -83,7 +92,7 @@ const RoomHeader: React.FC<RoomHeaderProps> = ({ roomName, onRename, isOwner, ow
         </div>
         <button
           onClick={onShare}
-          className="text-gray-900 hover:opacity-60 transition-opacity"
+          className="text-gray-900 hover:opacity-60 transition-opacity cursor-pointer"
           title="Share"
         >
           <IoMdShare className="w-5 h-5" />
@@ -91,7 +100,7 @@ const RoomHeader: React.FC<RoomHeaderProps> = ({ roomName, onRename, isOwner, ow
 
         <button
           onClick={onInfo}
-          className="text-gray-900 hover:opacity-60 transition-opacity"
+          className="text-gray-900 hover:opacity-60 transition-opacity cursor-pointer"
           title="Room Info"
         >
           <InfoCircledIcon className="w-4 h-4" />
